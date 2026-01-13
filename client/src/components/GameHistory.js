@@ -26,6 +26,7 @@ import {
   IconHistory
 } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
+import { SubstanceBadge, WealthBadge } from './common';
 
 function GameHistory({ games, onRefresh }) {
   const [expandedGame, setExpandedGame] = useState(null);
@@ -209,13 +210,14 @@ function GameHistory({ games, onRefresh }) {
                             <Table.Tr>
                               <Table.Th>Pos.</Table.Th>
                               <Table.Th>Giocatore</Table.Th>
-                              <Table.Th>Charas</Table.Th>
+                              <Table.Th>Sostanze</Table.Th>
                               <Table.Th>Cash</Table.Th>
+                              <Table.Th>Patrimonio</Table.Th>
                             </Table.Tr>
                           </Table.Thead>
                           <Table.Tbody>
                             {details.results.map((result) => (
-                              <Table.Tr 
+                              <Table.Tr
                                 key={result.id || `${result.player_id}-${result.position}`}
                                 style={{
                                   backgroundColor: result.position === 1 ? 'rgba(255, 215, 0, 0.1)' : undefined
@@ -228,9 +230,9 @@ function GameHistory({ games, onRefresh }) {
                                 </Table.Td>
                                 <Table.Td>
                                   <Group gap="sm">
-                                    <Avatar 
-                                      color={getPlayerColor(result.player_name)} 
-                                      radius="xl" 
+                                    <Avatar
+                                      color={getPlayerColor(result.player_name)}
+                                      radius="xl"
                                       size="sm"
                                     >
                                       {result.player_name.substring(0, 2).toUpperCase()}
@@ -241,14 +243,23 @@ function GameHistory({ games, onRefresh }) {
                                   </Group>
                                 </Table.Td>
                                 <Table.Td>
-                                  <Badge variant="light" color="blue">
-                                    {result.charas || result.points || 0}
+                                  <SubstanceBadge
+                                    substances={{
+                                      marocchino: result.marocchino || 0,
+                                      funghetti: result.funghetti || 0,
+                                      erba: result.erba || 0,
+                                      charas: result.charas || 0,
+                                    }}
+                                    variant="compact"
+                                  />
+                                </Table.Td>
+                                <Table.Td>
+                                  <Badge variant="light" color="yellow">
+                                    €{result.money?.toLocaleString()}
                                   </Badge>
                                 </Table.Td>
                                 <Table.Td>
-                                  <Badge variant="light" color="green">
-                                    €{result.money}
-                                  </Badge>
+                                  <WealthBadge playerResult={result} size="md" />
                                 </Table.Td>
                               </Table.Tr>
                             ))}

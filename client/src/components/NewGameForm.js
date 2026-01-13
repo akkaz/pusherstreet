@@ -1,38 +1,38 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { 
-  Paper, 
-  Title, 
-  Text, 
-  Group, 
-  Button, 
-  Box, 
+import {
+  Paper,
+  Title,
+  Text,
+  Group,
+  Button,
+  Box,
   Textarea,
-  NumberInput,
   Checkbox,
   Stack,
   SimpleGrid,
   Avatar,
   Card,
   Badge,
-  Radio,
   Alert
 } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
 import { notifications } from '@mantine/notifications';
-import { 
-  IconCalendar, 
+import {
+  IconCalendar,
   IconCheck,
   IconUsers,
   IconTrophy,
   IconAlertCircle,
   IconCannabis,
-  IconPill,
+  IconMushroom,
   IconLeaf,
+  IconPlant2,
   IconMoneybag,
   IconInfoCircle
 } from '@tabler/icons-react';
 import { calculateTotalWealth, VICTORY_TYPES } from '../constants';
+import { Stepper, VictoryTypeCard, SubstanceBadge, WealthBadge } from './common';
 
 function NewGameForm({ players, onGameAdded }) {
   const [selectedPlayers, setSelectedPlayers] = useState([]);
@@ -244,28 +244,38 @@ function NewGameForm({ players, onGameAdded }) {
               </Title>
 
               <Stack>
-                <Radio.Group
-                  label="Tipo di Partita"
-                  description="Seleziona come è terminata la partita"
-                  value={victoryType}
-                  onChange={setVictoryType}
-                >
-                  <Stack mt="xs" gap="sm">
-                    <Radio 
-                      value={VICTORY_TYPES.NORMAL} 
-                      label="Partita Completa"
+                <Box mb="md">
+                  <Text size="md" fw={600} mb="xs">
+                    Tipo di Partita
+                  </Text>
+                  <Text size="sm" c="dimmed" mb="md">
+                    Seleziona come è terminata la partita
+                  </Text>
+
+                  <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                    <VictoryTypeCard
+                      icon={IconTrophy}
+                      title="Partita Completa"
                       description="Vince chi raggiunge VIA con almeno 2 Charas"
+                      value={VICTORY_TYPES.NORMAL}
+                      isSelected={victoryType === VICTORY_TYPES.NORMAL}
+                      onClick={() => setVictoryType(VICTORY_TYPES.NORMAL)}
+                      color="blue"
                     />
-                    <Radio 
-                      value={VICTORY_TYPES.WEALTH} 
-                      label="Partita Interrotta"
+                    <VictoryTypeCard
+                      icon={IconMoneybag}
+                      title="Partita Interrotta"
                       description="Vince il più ricco (soldi + valore sostanze)"
+                      value={VICTORY_TYPES.WEALTH}
+                      isSelected={victoryType === VICTORY_TYPES.WEALTH}
+                      onClick={() => setVictoryType(VICTORY_TYPES.WEALTH)}
+                      color="yellow"
                     />
-                  </Stack>
-                </Radio.Group>
+                  </SimpleGrid>
+                </Box>
 
                 {victoryType === VICTORY_TYPES.WEALTH && (
-                  <Alert icon={<IconInfoCircle size={18} />} color="blue" variant="light">
+                  <Alert icon={<IconInfoCircle size={18} />} color="yellow" variant="light">
                     <Text size="sm">
                       Il vincitore sarà calcolato in base al patrimonio totale: soldi + valore delle sostanze possedute.
                     </Text>
@@ -371,53 +381,53 @@ function NewGameForm({ players, onGameAdded }) {
                             <Text fw={600}>{player.name}</Text>
                           </Group>
 
-                          <SimpleGrid cols={2} spacing="sm">
-                            <NumberInput
+                          <SimpleGrid cols={2} spacing="md">
+                            <Stepper
                               label="Marocchino"
-                              placeholder="0"
+                              icon={IconCannabis}
+                              description="Max 10 panetti"
                               min={0}
                               max={10}
-                              leftSection={<IconCannabis size={16} />}
-                              description="Max 10 panetti"
+                              color="orange"
                               value={playerResults[player._id]?.marocchino || 0}
                               onChange={(value) => handleResultChange(player._id, 'marocchino', value)}
                             />
-                            <NumberInput
+                            <Stepper
                               label="Funghetti"
-                              placeholder="0"
+                              icon={IconMushroom}
+                              description="Max 6"
                               min={0}
                               max={6}
-                              leftSection={<IconPill size={16} />}
-                              description="Max 6"
+                              color="grape"
                               value={playerResults[player._id]?.funghetti || 0}
                               onChange={(value) => handleResultChange(player._id, 'funghetti', value)}
                             />
-                            <NumberInput
+                            <Stepper
                               label="Erba"
-                              placeholder="0"
+                              icon={IconLeaf}
+                              description="Max 6 sacchetti"
                               min={0}
                               max={6}
-                              leftSection={<IconLeaf size={16} />}
-                              description="Max 6 sacchetti"
+                              color="green"
                               value={playerResults[player._id]?.erba || 0}
                               onChange={(value) => handleResultChange(player._id, 'erba', value)}
                             />
-                            <NumberInput
+                            <Stepper
                               label="Charas"
-                              placeholder="0"
+                              icon={IconPlant2}
+                              description="Min 2 per vincere"
                               min={0}
                               max={6}
-                              leftSection={<IconCannabis size={16} />}
-                              description="Min 2 per vincere"
+                              color="violet"
                               value={playerResults[player._id]?.charas || 0}
                               onChange={(value) => handleResultChange(player._id, 'charas', value)}
                             />
-                            <NumberInput
+                            <Stepper
                               label="Cash (€)"
-                              placeholder="0"
-                              min={0}
-                              leftSection={<IconMoneybag size={16} />}
+                              icon={IconMoneybag}
                               description="Soldi posseduti"
+                              min={0}
+                              color="yellow"
                               value={playerResults[player._id]?.money || 0}
                               onChange={(value) => handleResultChange(player._id, 'money', value)}
                             />
@@ -458,16 +468,15 @@ function NewGameForm({ players, onGameAdded }) {
                               </Group>
                               <Group gap="xs">
                                 {victoryType === VICTORY_TYPES.WEALTH ? (
-                                  <Badge variant="light" color="yellow" size="lg">
-                                    €{player.totalWealth?.toLocaleString()}
-                                  </Badge>
+                                  <WealthBadge playerResult={player} size="lg" />
                                 ) : (
                                   <>
-                                    <Badge variant="light" color="violet">
-                                      {player.charas} charas
-                                    </Badge>
-                                    <Badge variant="light" color="green">
-                                      €{player.money}
+                                    <SubstanceBadge
+                                      substances={{ charas: player.charas }}
+                                      variant="badges"
+                                    />
+                                    <Badge variant="light" color="yellow" leftSection={<IconMoneybag size={12} />}>
+                                      €{player.money?.toLocaleString()}
                                     </Badge>
                                   </>
                                 )}

@@ -106,9 +106,27 @@ function App() {
           <Group>
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
             <Group gap="xs">
-              <IconDice size={32} stroke={2} style={{ color: '#339AF0' }} />
-              <Title order={2} c="blue" fw={700}>
-                Pusher Street
+              <IconDice
+                size={36}
+                stroke={2.5}
+                style={{
+                  color: '#FFD700',
+                  filter: 'drop-shadow(0 2px 4px rgba(255, 215, 0, 0.4))',
+                }}
+              />
+              <Title
+                order={2}
+                fw={700}
+                style={{
+                  fontFamily: "'Bangers', cursive",
+                  fontSize: '1.8rem',
+                  letterSpacing: '0.08em',
+                  background: 'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                }}
+              >
+                PUSHER STREET
               </Title>
             </Group>
           </Group>
