@@ -1,7 +1,7 @@
 // Prezzi medi delle sostanze basati sulle regole ufficiali di Pusher's Street
 // Calcolati come media dei 6 possibili risultati del dado nelle contrattazioni
 
-export const SUBSTANCE_PRICES = {
+const SUBSTANCE_PRICES = {
   marocchino: 500,   // Media di: 200, 300, 400, 500, 700, 900
   funghetti: 1267,   // Media di: 600, 800, 1100, 1400, 1700, 2000
   erba: 1783,        // Media di: 1100, 1400, 1600, 1900, 2200, 2500
@@ -9,7 +9,7 @@ export const SUBSTANCE_PRICES = {
 };
 
 // Quantità massime di sostanze trasportabili
-export const MAX_SUBSTANCES = {
+const MAX_SUBSTANCES = {
   marocchino: 10,
   funghetti: 6,
   erba: 6,
@@ -17,15 +17,15 @@ export const MAX_SUBSTANCES = {
 };
 
 // Tipi di vittoria
-export const VICTORY_TYPES = {
+const VICTORY_TYPES = {
   NORMAL: 'normal',      // Vittoria normale: >= 2 Charas al passaggio VIA
   WEALTH: 'wealth'       // Vittoria per patrimonio: partita interrotta, vince il più ricco
 };
 
 // Calcola il patrimonio totale di un giocatore
-export const calculateTotalWealth = (playerResult) => {
+const calculateTotalWealth = (playerResult) => {
   const { marocchino = 0, funghetti = 0, erba = 0, charas = 0, money = 0 } = playerResult;
-  
+
   return (
     money +
     (marocchino * SUBSTANCE_PRICES.marocchino) +
@@ -36,6 +36,15 @@ export const calculateTotalWealth = (playerResult) => {
 };
 
 // Determina se un giocatore ha vinto con vittoria normale
-export const hasNormalVictory = (playerResult) => {
+const hasNormalVictory = (playerResult) => {
   return (playerResult.charas || 0) >= 2;
+};
+
+// CommonJS exports per compatibilità con server.js
+module.exports = {
+  SUBSTANCE_PRICES,
+  MAX_SUBSTANCES,
+  VICTORY_TYPES,
+  calculateTotalWealth,
+  hasNormalVictory,
 };
