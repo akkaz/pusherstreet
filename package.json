@@ -8,6 +8,7 @@
     "server": "nodemon server.js",
     "client": "cd client && npm start",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "seed": "node scripts/seedDatabase.js",
     "vercel": "vercel",
     "vercel:prod": "vercel --prod"
   },

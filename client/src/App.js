@@ -1,17 +1,34 @@
 import React, { useState, useEffect } from 'react';
+import { AppShell, Burger, Group, Title, NavLink, Box, ActionIcon, useMantineColorScheme, Container, rem } from '@mantine/core';
+import { useDisclosure, useMediaQuery } from '@mantine/hooks';
+import { 
+  IconTrophy, 
+  IconHistory, 
+  IconChartBar, 
+  IconPlus, 
+  IconUsers,
+  IconDice,
+  IconMoon,
+  IconSun,
+  IconBook
+} from '@tabler/icons-react';
 import axios from 'axios';
-import './App.css';
 import Leaderboard from './components/Leaderboard';
 import GameHistory from './components/GameHistory';
 import Analytics from './components/Analytics';
 import NewGameForm from './components/NewGameForm';
 import PlayerManagement from './components/PlayerManagement';
+import Regolamento from './components/Regolamento';
+import PasswordProtection from './components/PasswordProtection';
 
 function App() {
+  const [opened, { toggle, close }] = useDisclosure();
   const [activeTab, setActiveTab] = useState('leaderboard');
   const [players, setPlayers] = useState([]);
   const [games, setGames] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
+  const { colorScheme, toggleColorScheme } = useMantineColorScheme();
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   useEffect(() => {
     fetchData();
@@ -32,7 +49,14 @@ function App() {
     }
   };
 
-  const renderTabContent = () => {
+  const handleNavClick = (value) => {
+    setActiveTab(value);
+    if (isMobile) {
+      close();
+    }
+  };
+
+  const renderContent = () => {
     switch (activeTab) {
       case 'leaderboard':
         return <Leaderboard data={leaderboard} />;
@@ -44,59 +68,155 @@ function App() {
         return <NewGameForm players={players} onGameAdded={fetchData} />;
       case 'players':
         return <PlayerManagement players={players} onRefresh={fetchData} />;
+      case 'rules':
+        return <Regolamento />;
       default:
         return <Leaderboard data={leaderboard} />;
     }
   };
 
+  const navigationItems = [
+    { icon: IconTrophy, label: 'Classifica', value: 'leaderboard', color: 'yellow' },
+    { icon: IconHistory, label: 'Storico', value: 'history', color: 'blue' },
+    { icon: IconChartBar, label: 'Statistiche', value: 'analytics', color: 'grape' },
+    { icon: IconPlus, label: 'Nuova Partita', value: 'newgame', color: 'green' },
+    { icon: IconUsers, label: 'Giocatori', value: 'players', color: 'pink' },
+    { icon: IconBook, label: 'Regolamento', value: 'rules', color: 'cyan' },
+  ];
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <h1>🎲 Pusher Street Game Tracker</h1>
-        <p className="subtitle">Track your games, dominate the leaderboard!</p>
-      </header>
-      
-      <nav className="navigation">
-        <button 
-          className={activeTab === 'leaderboard' ? 'active' : ''} 
-          onClick={() => setActiveTab('leaderboard')}
-        >
-          🏆 Leaderboard
-        </button>
-        <button 
-          className={activeTab === 'history' ? 'active' : ''} 
-          onClick={() => setActiveTab('history')}
-        >
-          📜 Game History
-        </button>
-        <button 
-          className={activeTab === 'analytics' ? 'active' : ''} 
-          onClick={() => setActiveTab('analytics')}
-        >
-          📊 Analytics
-        </button>
-        <button 
-          className={activeTab === 'newgame' ? 'active' : ''} 
-          onClick={() => setActiveTab('newgame')}
-        >
-          ➕ New Game
-        </button>
-        <button 
-          className={activeTab === 'players' ? 'active' : ''} 
-          onClick={() => setActiveTab('players')}
-        >
-          👥 Players
-        </button>
-      </nav>
+    <PasswordProtection>
+      <AppShell
+      header={{ height: 70 }}
+      navbar={{
+        width: 280,
+        breakpoint: 'sm',
+        collapsed: { mobile: !opened },
+      }}
+      padding="md"
+      styles={{
+        main: {
+          backgroundColor: colorScheme === 'dark' ? '#1A1B1E' : '#f8f9fa',
+          minHeight: '100vh',
+        },
+      }}
+    >
+      <AppShell.Header>
+        <Group h="100%" px="md" justify="space-between">
+          <Group>
+            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+            <Group gap="xs">
+              <IconDice size={32} stroke={2} style={{ color: '#339AF0' }} />
+              <Title order={2} c="blue" fw={700}>
+                Pusher Street
+              </Title>
+            </Group>
+          </Group>
+          
+          <Group>
+            <ActionIcon
+              variant="subtle"
+              onClick={() => toggleColorScheme()}
+              size="lg"
+              aria-label="Toggle color scheme"
+            >
+              {colorScheme === 'dark' ? (
+                <IconSun size={20} />
+              ) : (
+                <IconMoon size={20} />
+              )}
+            </ActionIcon>
+          </Group>
+        </Group>
+      </AppShell.Header>
 
-      <main className="content">
-        {renderTabContent()}
-      </main>
+      <AppShell.Navbar p="md">
+        <AppShell.Section grow>
+          <Box mb="md">
+            <Title order={6} c="dimmed" size="xs" mb="xs" tt="uppercase" fw={700}>
+              Navigazione
+            </Title>
+          </Box>
+          {navigationItems.map((item) => (
+            <NavLink
+              key={item.value}
+              active={activeTab === item.value}
+              label={item.label}
+              leftSection={<item.icon size={20} stroke={1.5} />}
+              onClick={() => handleNavClick(item.value)}
+              color={item.color}
+              variant="filled"
+              mb="xs"
+              styles={{
+                root: {
+                  borderRadius: rem(8),
+                  fontWeight: 500,
+                },
+              }}
+            />
+          ))}
+        </AppShell.Section>
 
-      <footer className="footer">
-        <p>Pusher Street Game Tracker © 2026</p>
-      </footer>
-    </div>
+        <AppShell.Section>
+          <Box
+            p="md"
+            style={{
+              borderTop: '1px solid var(--mantine-color-dark-4)',
+              marginTop: 'auto',
+            }}
+          >
+            <Title order={6} size="xs" c="dimmed" ta="center">
+              Pusher Street Game Tracker
+            </Title>
+            <Title order={6} size="xs" c="dimmed" ta="center" mt={4}>
+              © 2026
+            </Title>
+          </Box>
+        </AppShell.Section>
+      </AppShell.Navbar>
+
+      <AppShell.Main>
+        <Container size="xl" px={isMobile ? 'xs' : 'md'}>
+          {renderContent()}
+        </Container>
+      </AppShell.Main>
+
+      {/* Mobile Bottom Navigation */}
+      {isMobile && (
+        <Box
+          style={{
+            position: 'fixed',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            backgroundColor: colorScheme === 'dark' ? '#25262b' : '#ffffff',
+            borderTop: `1px solid ${colorScheme === 'dark' ? '#373A40' : '#dee2e6'}`,
+            display: 'flex',
+            justifyContent: 'space-around',
+            padding: '0.5rem 0',
+            zIndex: 100,
+          }}
+        >
+          {navigationItems.map((item) => (
+            <ActionIcon
+              key={item.value}
+              variant={activeTab === item.value ? 'filled' : 'subtle'}
+              color={item.color}
+              size="xl"
+              onClick={() => handleNavClick(item.value)}
+              style={{
+                flexDirection: 'column',
+                height: 'auto',
+                padding: '0.5rem',
+              }}
+            >
+              <item.icon size={24} stroke={1.5} />
+            </ActionIcon>
+          ))}
+        </Box>
+      )}
+    </AppShell>
+    </PasswordProtection>
   );
 }
 
